@@ -176,7 +176,21 @@ export async function restoreSession() {
         if ([403, 404].includes(error.status)) throw new AccessError('A sessão abriu, mas a verificação de acesso ao álbum está indisponível.');
         throw error;
       });
-    if (allowed !== true) throw new AccessError('Este cantinho está reservado às duas contas convidadas.', 403);
+    if (allowed !== true) {
+      const account = user.email ? ' (' + user.email + ')' : '';
+      const google = user.identities?.find(identity => identity.provider === 'google');
+      let reason = 'Confirma se o endereço é exactamente o que recebeu o convite.';
+      if (user.app_metadata?.provider && user.app_metadata.provider !== 'google') {
+        reason = 'O Supabase não identifica o Google como fornecedor principal desta conta.';
+      } else if (!user.email_confirmed_at) {
+        reason = 'O Supabase ainda não confirmou o e-mail desta conta.';
+      } else if (user.identities && !google) {
+        reason = 'O Supabase não encontrou uma identidade Google associada a esta conta.';
+      } else if (google && google.identity_data?.email?.toLowerCase() !== user.email?.toLowerCase()) {
+        reason = 'O endereço da identidade Google não coincide com o da conta no Supabase.';
+      }
+      throw new AccessError('Esta conta' + account + ' não foi autorizada. ' + reason, 403);
+    }
     return user;
   } catch (error) { await signOut(); throw error; }
 }

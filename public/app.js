@@ -369,7 +369,7 @@ async function initialize() {
     await Promise.all([loadAlbum(), loadDirect()]);
   } catch (error) {
     showPublicAlbum();
-    $('#entry-result').textContent = error.message;
+    $('#entry-result').textContent = 'Não foi possível abrir o álbum. Escolhe «O nosso lugar» para tentar novamente.';
     $('#entry-result').hidden = false;
     openLogin(error.message);
   }

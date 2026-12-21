@@ -103,10 +103,18 @@ test('callback expirado não pede tokens ao servidor', async () => {
 
 test('uma terceira conta é recusada pelo resultado do servidor e a sessão é removida', async () => {
   const { api, storage, calls } = await client({ stored: validSession(), handler: url => response(url.endsWith('/user') ? { id: 'outsider' } : url.includes('/rpc/') ? false : undefined, url.includes('/logout') ? 204 : 200) });
-  await assert.rejects(api.restoreSession(), /duas contas/);
+  await assert.rejects(api.restoreSession(), /não foi autorizada/);
   assert.equal(storage.getItem('lc.session.v1'), null);
   await assert.rejects(api.listMemories());
   assert.equal(calls.some(call => call.url.includes('/memories?')), false);
+});
+
+test('recusa identifica a conta usada sem permitir leitura nem guardar a sessão', async () => {
+  const account = { email: 'teste@example.invalid', email_confirmed_at: '2026-01-01', app_metadata: { provider: 'google' }, identities: [{ provider: 'google', identity_data: { email: 'teste@example.invalid' } }] };
+  const { api, calls, storage } = await client({ stored: validSession(), handler: url => response(url.endsWith('/user') ? account : false) });
+  await assert.rejects(api.restoreSession(), /teste@example\.invalid.*convite/);
+  assert.equal(storage.getItem('lc.session.v1'), null);
+  assert.ok(!calls.some(call => call.url.includes('/storage/') || call.url.includes('/memories?')));
 });
 
 test('fotografias usam rota autenticada, JWT e cache no-store', async () => {
