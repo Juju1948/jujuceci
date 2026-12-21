@@ -135,20 +135,34 @@ export async function signIn() {
 export async function restoreSession() {
   const url = new URL(window.location.href);
   const hash = new URLSearchParams(url.hash.slice(1));
-  const code = url.searchParams.get('code');
-  const oauthError = url.searchParams.has('error') || hash.has('error');
+  const code = url.searchParams.get('code') || hash.get('code');
+  const oauthError = ['error', 'error_code', 'error_description'].some(key => url.searchParams.has(key) || hash.has(key));
   // Retirar imediatamente códigos/erros da barra e do histórico.
   if (code || oauthError || hash.has('access_token')) history.replaceState(null, '', url.pathname);
   if (!configured) return null;
-  if (oauthError) { forgetSession(); throw new AccessError('A entrada foi cancelada ou esta conta não foi convidada.'); }
+  if (oauthError) {
+    const reason = url.searchParams.get('error_code') || hash.get('error_code');
+    forgetSession();
+    if (reason === 'signup_disabled') throw new AccessError('O Supabase bloqueou o primeiro registo desta conta.');
+    if (reason === 'bad_oauth_callback' || reason === 'bad_oauth_state') throw new AccessError('O regresso do Google expirou. Inicia a entrada novamente neste separador.');
+    throw new AccessError('A entrada foi cancelada ou recusada pelo Supabase. Confirma que escolheste a conta convidada.');
+  }
   if (code) {
     let stored;
     try { stored = JSON.parse(sessionStorage.getItem(VERIFIER_KEY)); } catch { /* invalida o fluxo */ }
     sessionStorage.removeItem(VERIFIER_KEY);
     if (!stored?.verifier || Date.now() - stored.created > 10 * 60 * 1000) throw new AccessError('Este convite de entrada expirou. Toca em Continuar com Google para tentar novamente.');
-    const data = await raw('/auth/v1/token?grant_type=pkce', { method: 'POST', json: { auth_code: code, code_verifier: stored.verifier } });
+    const data = await raw('/auth/v1/token?grant_type=pkce', { method: 'POST', json: { auth_code: code, code_verifier: stored.verifier } })
+      .catch(error => {
+        if ([400, 401, 403, 422].includes(error.status)) throw new AccessError('O Supabase não validou o código de entrada. Tenta novamente no mesmo separador.');
+        throw error;
+      });
     saveSession(data);
   } else {
+    if (hash.has('access_token') || sessionStorage.getItem(VERIFIER_KEY)) {
+      sessionStorage.removeItem(VERIFIER_KEY);
+      throw new AccessError('O site não recebeu o código de entrada. Tenta novamente no mesmo separador, a partir de jujuceci.vercel.app.');
+    }
     try {
       const stored = JSON.parse(sessionStorage.getItem(SESSION_KEY));
       if (!stored?.access_token || !stored?.refresh_token || !Number.isFinite(Number(stored.expires_at))) { forgetSession(); return null; }
@@ -157,7 +171,11 @@ export async function restoreSession() {
   }
   try {
     const user = await api('/auth/v1/user');
-    const allowed = await api('/rest/v1/rpc/is_couple_member', { method: 'POST', json: {} });
+    const allowed = await api('/rest/v1/rpc/is_couple_member', { method: 'POST', json: {} })
+      .catch(error => {
+        if ([403, 404].includes(error.status)) throw new AccessError('A sessão abriu, mas a verificação de acesso ao álbum está indisponível.');
+        throw error;
+      });
     if (allowed !== true) throw new AccessError('Este cantinho está reservado às duas contas convidadas.', 403);
     return user;
   } catch (error) { await signOut(); throw error; }

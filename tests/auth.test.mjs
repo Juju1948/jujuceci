@@ -78,6 +78,23 @@ test('callback troca código uma vez e remove-o do histórico', async () => {
   assert.deepEqual(replacements, ['/']);
 });
 
+test('regresso sem código avisa uma vez e não abre o álbum', async () => {
+  const { api, calls } = await client({ verifier: { verifier: 'pending', created: Date.now() } });
+  await assert.rejects(api.restoreSession(), /não recebeu o código/);
+  assert.equal(await api.restoreSession(), null);
+  assert.equal(calls.length, 0);
+});
+
+test('regresso com código no fragmento valida a sessão e limpa o endereço', async () => {
+  const { api, replacements } = await client({
+    href: 'https://cantinho.example/#code=one-time-code',
+    verifier: { verifier: 'test-verifier', created: Date.now() },
+    handler: url => response(url.includes('/token?') ? validSession() : url.endsWith('/user') ? { id: 'member' } : true),
+  });
+  assert.equal((await api.restoreSession()).id, 'member');
+  assert.deepEqual(replacements, ['/']);
+});
+
 test('callback expirado não pede tokens ao servidor', async () => {
   const { api, calls } = await client({ href: 'https://cantinho.example/?code=expired', verifier: { verifier: 'old', created: Date.now() - 700000 } });
   await assert.rejects(api.restoreSession(), /expirou/);

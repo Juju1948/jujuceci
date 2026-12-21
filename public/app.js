@@ -308,8 +308,14 @@ window.addEventListener('pageshow', event => { if (event.persisted) window.locat
 
 async function initialize() {
   try {
+    const returning = /[?#&](code|error|error_code|access_token)=/.test(location.href);
+    if (returning) {
+      openLogin('A confirmar a tua entrada…');
+      $('#google-login').disabled = true;
+    }
     const member = await restoreSession();
     if (!member) return;
+    if ($('#login-dialog').open) $('#login-dialog').close();
     user = member;
     generation++;
     $('#public-album').hidden = true;
@@ -320,9 +326,9 @@ async function initialize() {
     document.querySelectorAll('.header-login').forEach(button => { button.hidden = true; });
     const firstName = member.user_metadata?.given_name || member.user_metadata?.full_name?.split(' ')[0] || 'tu';
     $('#welcome-label').textContent = `Olá, ${firstName}. Este cantinho também é teu.`;
-    await loadAlbum();
-    if (new URLSearchParams(location.search).has('code')) history.replaceState(null, '', location.pathname);
+    if (returning) history.replaceState(null, '', location.pathname + '#memorias');
     $('#memorias').scrollIntoView({ behavior: 'instant' });
+    await loadAlbum();
   } catch (error) { showPublicAlbum(); openLogin(error.message); }
 }
 initialize();
