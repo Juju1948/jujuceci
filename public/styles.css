@@ -13,3 +13,9 @@ html.motion-paused *,html.page-hidden *{animation-play-state:paused!important}ht
 .upload-modal input:not([type=file]){font-size:1rem}
 @media(max-width:600px){.hero-actions{gap:5px 16px}.hero-actions .text-button{font-size:.8125rem}.hero-description{max-width:340px;margin-inline:auto}.intro-copy p,.album-lock p{font-size:1rem}.public-album{min-height:435px}.login-modal>p:not(.eyebrow){font-size:1rem}.section-heading>.button{font-size:.8125rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#entry-result{padding:1rem;background:#f2dfd9;color:var(--wine-dark);border-radius:8px}
+#direct-files{margin-bottom:2rem}
+#direct-status{margin:.6rem 0 1rem}
+#direct-grid{gap:.75rem}
+#direct-grid button{overflow-wrap:anywhere;min-width:0;padding:.8rem}

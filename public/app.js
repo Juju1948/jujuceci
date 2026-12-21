@@ -1,4 +1,4 @@
-import { configured, googleEnabled, signIn, restoreSession, signOut, listMemories, downloadPhoto, uploadMemory } from './supabase.js';
+import { configured, googleEnabled, signIn, restoreSession, signOut, listMemories, listDirectPhotos, downloadPhoto, uploadMemory } from './supabase.js';
 
 const $ = (selector) => document.querySelector(selector);
 let user = null;
@@ -28,7 +28,7 @@ function toast(message) {
 function openLogin(message = '') {
   $('#login-status').textContent = message || (configured ? '' : 'O acesso privado ainda está a ser preparado. Volta em breve.');
   $('#google-login').disabled = !configured;
-  $('#login-dialog').showModal();
+  if (!$('#login-dialog').open) $('#login-dialog').showModal();
 }
 
 document.querySelectorAll('[data-login]').forEach(button => button.addEventListener('click', () => {
@@ -111,6 +111,12 @@ async function loadThumbnail(button) {
 }
 
 function showPublicAlbum() {
+  $('#direct-grid').replaceChildren();
+  $('#direct-files').hidden = true;
+  $('#direct-status').textContent = '';
+  $('#direct-more').hidden = true;
+  $('#entry-result').hidden = true;
+  $('#entry-result').textContent = '';
   user = null;
   generation++;
   photoRequest++;
@@ -194,7 +200,7 @@ async function loadAlbum(reset = false) {
     if (current !== generation || !user) return;
     memories.forEach(renderMemory);
     offset += memories.length;
-    $('#empty-album').hidden = offset !== 0;
+    $('#empty-album').hidden = offset !== 0 || !$('#direct-files').hidden;
     $('#load-more').hidden = memories.length < 12;
     $('#album-status').textContent = '';
   } catch (error) {
@@ -208,6 +214,38 @@ async function loadAlbum(reset = false) {
   }
 }
 $('#load-more').addEventListener('click', () => { $('#load-more').textContent = 'Ver mais momentos'; loadAlbum(); });
+
+async function loadDirect(start = 0) {
+  const current = generation;
+  const more = $('#direct-more');
+  more.disabled = true;
+  try {
+    const { files, next } = await listDirectPhotos(start);
+    if (!user || generation !== current) return;
+    for (const file of files) {
+      const button = document.createElement('button');
+      button.className = 'button button-outline';
+      const size = file.bytes > 0 ? ' · ' + (file.bytes / 1048576).toFixed(1) + ' MB' : '';
+      button.textContent = file.title + size;
+      button.addEventListener('click', () => openPhoto(file));
+      $('#direct-grid').append(button);
+    }
+    const count = $('#direct-grid').childElementCount;
+    $('#direct-files').hidden = !count && next === null;
+    if (count) $('#empty-album').hidden = true;
+    $('#direct-status').textContent = count + ' ficheiro(s). Toca no nome para abrir a foto e poupar dados.';
+    more.hidden = next === null;
+    more.textContent = 'Ver mais ficheiros';
+    more.onclick = () => loadDirect(next);
+  } catch {
+    if (!user || generation !== current) return;
+    $('#direct-files').hidden = false;
+    $('#direct-status').textContent = 'Entraste, mas não foi possível consultar o Storage privado.';
+    more.hidden = false;
+    more.textContent = 'Tentar novamente';
+    more.onclick = () => loadDirect(start);
+  } finally { if (generation === current) more.disabled = false; }
+}
 
 async function openPhoto(memory) {
   const current = generation;
@@ -328,7 +366,12 @@ async function initialize() {
     $('#welcome-label').textContent = `Olá, ${firstName}. Este cantinho também é teu.`;
     if (returning) history.replaceState(null, '', location.pathname + '#memorias');
     $('#memorias').scrollIntoView({ behavior: 'instant' });
-    await loadAlbum();
-  } catch (error) { showPublicAlbum(); openLogin(error.message); }
+    await Promise.all([loadAlbum(), loadDirect()]);
+  } catch (error) {
+    showPublicAlbum();
+    $('#entry-result').textContent = error.message;
+    $('#entry-result').hidden = false;
+    openLogin(error.message);
+  }
 }
 initialize();

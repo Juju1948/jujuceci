@@ -193,7 +193,27 @@ export async function listMemories(offset = 0) {
   return api(`/rest/v1/memories?select=id,title,taken_on,photo_path,thumb_path,created_at&order=created_at.desc,id.desc&limit=12&offset=${Math.max(0, offset)}`);
 }
 
+// Os envios pelo painel não têm registos em memories nem miniaturas.
+const directImage = /^[^/\\\x00-\x1f]+\.(?:jpe?g|webp|png)$/i;
+export async function listDirectPhotos(offset = 0) {
+  const rows = await api(`/storage/v1/object/list/${BUCKET}`, {
+    method: 'POST',
+    json: { prefix: '', limit: 100, offset, sortBy: { column: 'name', order: 'asc' } },
+  });
+  return {
+    files: rows.filter(row => row.id && directImage.test(row.name)).map(row => ({
+      photo_path: row.name,
+      title: row.name.replace(/\.[^.]+$/, ''),
+      bytes: Number(row.metadata?.size),
+    })),
+    next: rows.length === 100 ? offset + rows.length : null,
+  };
+}
+
 export async function downloadPhoto(path) {
+  if (directImage.test(path)) {
+    return api(`/storage/v1/object/authenticated/${BUCKET}/${encodeURIComponent(path)}`, { blob: true });
+  }
   if (!/^[0-9a-f-]{36}\/(photo|thumb)\.jpg$/.test(path)) throw new AccessError('Esta fotografia não está disponível.');
   return api(`/storage/v1/object/authenticated/${BUCKET}/${path}`, { blob: true });
 }
