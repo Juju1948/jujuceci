@@ -179,15 +179,15 @@ export async function restoreSession() {
     if (allowed !== true) {
       const account = user.email ? ' (' + user.email + ')' : '';
       const google = user.identities?.find(identity => identity.provider === 'google');
-      let reason = 'Confirma se o endereço é exactamente o que recebeu o convite.';
-      if (user.app_metadata?.provider && user.app_metadata.provider !== 'google') {
-        reason = 'O Supabase não identifica o Google como fornecedor principal desta conta.';
-      } else if (!user.email_confirmed_at) {
+      let reason = 'Confirma o convite e as regras de acesso ao álbum no Supabase.';
+      if (!user.email_confirmed_at) {
         reason = 'O Supabase ainda não confirmou o e-mail desta conta.';
       } else if (user.identities && !google) {
         reason = 'O Supabase não encontrou uma identidade Google associada a esta conta.';
       } else if (google && google.identity_data?.email?.toLowerCase() !== user.email?.toLowerCase()) {
         reason = 'O endereço da identidade Google não coincide com o da conta no Supabase.';
+      } else if (user.identities?.some(i => !['email', 'google'].includes(i.provider))) {
+        reason = 'Esta conta tem outro fornecedor de acesso associado além do Google e do e-mail.';
       }
       throw new AccessError('Esta conta' + account + ' não foi autorizada. ' + reason, 403);
     }

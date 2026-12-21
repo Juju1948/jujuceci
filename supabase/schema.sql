@@ -20,13 +20,18 @@ returns boolean language sql stable security definer set search_path = ''
 as $$
   select coalesce(
     auth.uid() is not null
-    and auth.jwt() -> 'app_metadata' ->> 'provider' = 'google'
+    and (auth.jwt() -> 'amr') @> '[{"method":"oauth"}]'::jsonb
     and exists (
       select 1
       from private.couple_members m
       join auth.users u on lower(u.email) = m.email
       where u.id = auth.uid()
         and u.email_confirmed_at is not null
+        -- O m?todo OAuth n?o distingue fornecedores. Recusar identidades amb?guas.
+        and not exists (
+          select 1 from auth.identities other_id
+          where other_id.user_id = u.id and other_id.provider not in ('google', 'email')
+        )
         and exists (
           select 1 from auth.identities i
           where i.user_id = u.id and i.provider = 'google'
