@@ -1,0 +1,10 @@
+photos/
+supabase/*.local.sql
+node_modules/
+.env
+.env.*
+!.env.example
+.vercel/
+.preview/
+__pycache__/
+*.log

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f4ed">
+  <meta name="description" content="Um pequeno lugar para Lino e Cecilia. Sem pressa, do nosso jeito.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://bdiqdlceldpdkywukkre.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>Lino & Cecilia — O nosso cantinho</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1"/><path d="m3 17 5-5 4 4 4-6 5 7"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5m3-12 4 4-4 4m-4-4h12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </defs></svg>
+  <a class="skip-link" href="#inicio">Saltar para o conteúdo</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="#inicio" aria-label="Lino e Cecilia, início"><span class="brand-heart">♡</span> l<span class="brand-amp">&</span>c<span class="brand-period">.</span></a>
+    <nav class="desktop-nav" aria-label="Navegação principal"><a href="#cantinho">O nosso cantinho</a><a href="#memorias">Memórias</a><a href="#bilhete">Um bilhete</a></nav>
+    <button class="button button-outline header-login" data-login><svg class="icon"><use href="#i-lock"/></svg><span>O nosso lugar</span></button>
+    <button class="button button-outline" id="logout-button" hidden><svg class="icon"><use href="#i-logout"/></svg>Sair</button>
+  </header>
+  <main>
+    <section class="hero wrap" id="inicio" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="tiny-line"></span> LINO ALFREDO & CECILIA ISAIAS</p>
+        <h1 id="hero-title">Há encontros<br>que sabem<br>a <em>casa.</em><svg class="title-sparkle icon" aria-hidden="true"><use href="#i-sparkle"/></svg></h1>
+        <p class="hero-description">Entre tantas pessoas, nós.<br>Um cantinho para os sorrisos, os pequenos instantes<br class="desktop-break"> e tudo aquilo que só faz sentido contigo.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#memorias"><svg class="icon"><use href="#i-heart"/></svg>Os nossos momentos</a><button class="text-button" id="surprise-button"><svg class="icon"><use href="#i-sparkle"/></svg>Um miminho para ti</button></div>
+        <p class="handwritten hero-footnote">sem pressa. do nosso jeito.</p>
+      </div>
+      <div class="hero-art" aria-label="Ilustrações de um pôr do sol e flores num álbum de papel">
+        <span class="art-sparkle sparkle-one" aria-hidden="true">✧</span><span class="art-sparkle sparkle-two" aria-hidden="true">✦</span>
+        <div class="orbit-stamp" aria-hidden="true"><span>PEQUENOS INSTANTES</span><svg class="icon"><use href="#i-heart"/></svg><span>GRANDES SORRISOS</span></div>
+        <figure class="polaroid polaroid-main"><span class="tape" aria-hidden="true"></span><img src="assets/sunset.svg" width="720" height="880" alt="Ilustração de duas pessoas de mãos dadas ao pôr do sol"><figcaption class="handwritten">o melhor é a companhia ♡</figcaption></figure>
+        <figure class="polaroid polaroid-small"><span class="tape" aria-hidden="true"></span><img src="assets/flowers.svg" width="480" height="560" alt="Ilustração de flores em forma de coração"><figcaption class="handwritten">um bocadinho de nós.</figcaption></figure>
+        <span class="doodle-heart" aria-hidden="true">♡</span>
+        <p class="art-caption">UM LUGAR FEITO DE COISAS SIMPLES.</p>
+      </div>
+      <a class="scroll-cue" href="#cantinho"><span></span>fica mais um bocadinho</a>
+    </section>
+    <div class="ribbon" aria-hidden="true"><div><span>o teu sorriso</span> ✳ <span>a nossa companhia</span> ✳ <span>conversas sem horas</span> ✳ <span>os pequenos detalhes</span> ✳ <span>o teu sorriso</span> ✳ <span>a nossa companhia</span> ✳</div></div>
+    <section class="intro-section wrap" id="cantinho">
+      <div class="intro-label"><span class="eyebrow">UM POUCO DE NÓS</span><span class="handwritten">e tanto por descobrir...</span></div>
+      <div class="intro-copy"><h2>Há dias que ficam melhores<br>só por estar <em>contigo.</em></h2><p>Uma conversa que se prolonga. Um olhar que diz tudo.<br>O conforto de poder ser quem somos. Este espaço é para isso:<br class="desktop-break"> guardar o que nos faz sorrir, um momento de cada vez.</p></div>
+      <svg class="intro-flower" viewBox="0 0 90 130" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><path d="M45 126V59m0 48C9 111 5 78 45 107m0-19c33 2 41-26 0 0"/><path d="M45 57C8 78 2 47 30 40 2 21 25 2 43 28 49-7 81 8 62 34c36-2 30 35-1 25 13 28-23 38-16-2Z"/><circle cx="46" cy="44" r="10"/></g></svg>
+    </section>
+    <section class="memories-section wrap" id="memorias" aria-labelledby="memories-title">
+      <div class="section-heading"><div><p class="eyebrow">O NOSSO ÁLBUM</p><h2 id="memories-title">Instantes que ficam<em>.</em></h2></div><span class="small-note" id="album-label"><svg class="icon"><use href="#i-lock"/></svg>Só para os nossos olhos</span><button class="button button-primary" id="add-memory" hidden><svg class="icon"><use href="#i-plus"/></svg>Guardar um momento</button></div>
+      <div id="public-album" class="public-album">
+        <div class="album-previews" aria-hidden="true"><div class="preview-card preview-one"><div class="paper-scene scene-sunset"><span></span></div><p class="handwritten">os dias mais leves</p></div><div class="preview-card preview-two"><div class="paper-scene scene-night"><span>☾</span><i>✧</i><b>✦</b></div><p class="handwritten">conversas sem fim</p></div><div class="preview-card preview-three"><div class="paper-scene scene-flower"><span>✿</span></div><p class="handwritten">o que nos faz sorrir</p></div></div>
+        <div class="album-lock"><span class="lock-medallion"><svg class="icon"><use href="#i-lock"/></svg></span><h3>As melhores memórias<br>são só nossas.</h3><p>Há coisas que gostamos de guardar entre nós.<br>Entra com a tua conta Google para abrir o álbum.</p><button class="button button-primary" data-login>Abrir o nosso álbum</button><span class="privacy-caption">Um cantinho privado para duas pessoas.</span></div>
+      </div>
+      <div id="private-album" hidden><div class="album-toolbar"><p id="welcome-label"></p><span class="small-note">Fotografias leves. Memórias inteiras.</span></div><div class="memory-grid" id="memory-grid"></div><div class="empty-album" id="empty-album" hidden><svg class="icon"><use href="#i-photo"/></svg><h3>A primeira página está à espera.</h3><p>Começa com uma fotografia que te faça sorrir.</p><button class="button button-outline" id="first-memory">Guardar o primeiro momento</button></div><button class="button button-outline load-more" id="load-more" hidden>Ver mais momentos</button><p class="album-status" id="album-status" role="status"></p></div>
+    </section>
+    <section class="note-section" id="bilhete"><div class="note-layout wrap"><div class="note-copy"><p class="eyebrow">DOBRADO COM CARINHO</p><h2>Algumas coisas<br>ficam melhor<br><em>por escrito.</em></h2><p>Um bilhete pequeno.<br>Daqueles que se lêem com um sorriso.</p><span class="handwritten">este é para ti ♡</span></div><details class="envelope" id="envelope"><summary><span class="envelope-back"></span><span class="letter-peek">ps.: gosto da tua companhia.</span><span class="envelope-front"></span><span class="envelope-flap"></span><span class="wax-seal">l&c</span><span class="envelope-instruction">Toca para abrir o bilhete</span></summary><div class="letter-content"><span class="eyebrow">PARA LER DEVAGAR</span><h3>Sabes aquela sensação boa?</h3><p>A de estar com alguém e nem dar pelo tempo a passar. De rir por coisas pequenas. De querer contar como foi o dia, mesmo quando não aconteceu nada de especial.</p><p>É um bocadinho isso. Gosto da leveza de estar contigo. Das conversas, dos sorrisos, e desse teu jeito de tornar um momento normal numa coisa boa.</p><p>Sem grandes discursos. Só isto:</p><p class="letter-ending">é bom ter-te por perto.</p><span class="handwritten">com carinho, de mim para ti ♡</span></div></details></div></section>
+    <section class="closing-section wrap"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><p>Que venham mais conversas,<br>mais sorrisos e mais <em>“só mais um bocadinho”.</em></p><span class="eyebrow">LINO & CECILIA</span></section>
+  </main>
+  <footer class="site-footer wrap"><a class="footer-brand" href="#inicio">l&c.</a><span>O nosso pequeno lugar no mundo.</span><button class="text-button motion-toggle" id="motion-toggle" aria-pressed="false">Pausar animações</button></footer>
+  <dialog class="modal login-modal" id="login-dialog" aria-labelledby="login-title"><button class="icon-button close-dialog" aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button><span class="login-heart" aria-hidden="true">♡</span><p class="eyebrow">ESTE CANTINHO É NOSSO</p><h2 id="login-title">Bom ter-te<br><em>por aqui.</em></h2><p>Entra para abrir as nossas fotografias<br>e guardar mais um momento.</p><button class="button google-button" id="google-login"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M21.6 12.2c0-.7-.1-1.5-.2-2.2H12v4.2h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.8 3-4.3 3-7.5Z"/><path fill="#34a853" d="M12 22c2.7 0 5-.9 6.6-2.3l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.7-1.8-5.5-4.1H3.2v2.6A10 10 0 0 0 12 22Z"/><path fill="#fbbc05" d="M6.5 14.1a6 6 0 0 1 0-4.2V7.3H3.2a10 10 0 0 0 0 9.4Z"/><path fill="#ea4335" d="M12 5.8c1.5 0 2.8.5 3.9 1.5l2.9-2.9A9.7 9.7 0 0 0 12 2a10 10 0 0 0-8.8 5.3l3.3 2.6C7.3 7.6 9.4 5.8 12 5.8Z"/></svg>Continuar com Google</button><p id="login-status" class="form-status" role="status"></p><div class="login-privacy"><svg class="icon"><use href="#i-lock"/></svg>Apenas as duas contas convidadas têm acesso.</div></dialog>
+  <dialog class="modal surprise-modal" id="surprise-dialog" aria-labelledby="surprise-title"><button class="icon-button close-dialog" aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button><span class="surprise-star" aria-hidden="true">✳</span><p class="eyebrow">UM MIMINHO PARA TI</p><h2 id="surprise-title">Só para te lembrar…</h2><p class="surprise-message" id="surprise-message"></p><span class="handwritten">há coisas boas que cabem num bilhete.</span><button class="button button-outline" id="another-surprise">Mais um miminho</button></dialog>
+  <dialog class="modal upload-modal" id="upload-dialog" aria-labelledby="upload-title"><button class="icon-button close-dialog" aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button><p class="eyebrow">MAIS UMA PÁGINA NOSSA</p><h2 id="upload-title">Guardar um <em>instante.</em></h2><form id="upload-form"><label class="file-drop" id="file-drop" for="memory-file"><svg class="icon"><use href="#i-photo"/></svg><span id="file-label">Escolhe uma fotografia</span><small>JPG, PNG ou WebP · até 25 MB</small><input type="file" id="memory-file" accept="image/jpeg,image/png,image/webp" required></label><label for="memory-title">Uma legenda para recordar</label><input id="memory-title" maxlength="120" placeholder="O melhor foi a companhia…" required><label for="memory-date">Quando foi? <span class="optional">(opcional)</span></label><input id="memory-date" type="date"><p class="upload-hint">A fotografia é reduzida antes do envio para poupar dados.</p><button class="button button-primary" type="submit" id="upload-submit">Guardar no nosso álbum</button><p class="form-status" id="upload-status" role="status"></p></form></dialog>
+  <dialog class="lightbox" id="photo-dialog" aria-label="Fotografia do álbum"><button class="icon-button close-dialog" aria-label="Fechar fotografia"><svg class="icon"><use href="#i-close"/></svg></button><img id="full-photo" alt=""><p id="photo-caption"></p><p id="photo-status" role="status"></p></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript><div class="noscript-message">O cantinho continua aqui. Activa o JavaScript para abrir os bilhetes surpresa e entrar no álbum privado.</div></noscript>
+</body>
+</html>

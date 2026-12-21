@@ -1,0 +1,7 @@
+photos/
+supabase/
+scripts/
+tests/
+.preview/
+.env*
+README.md
