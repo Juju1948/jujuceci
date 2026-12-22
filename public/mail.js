@@ -1,4 +1,4 @@
-import { correio } from './supabase.js?v=bilhetes1';
+import { correio } from './supabase.js?v=fotos2';
 
 const $ = selector => document.querySelector(selector);
 const box = $('#letters');

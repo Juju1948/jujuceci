@@ -1,6 +1,8 @@
-import { configured, googleEnabled, signIn, restoreSession, signOut, listMemories, listDirectPhotos, downloadPhoto, uploadMemory } from './supabase.js?v=bilhetes1';
+import { openPreviews, clearPreviews, previewPath } from './previews.js?v=fotos2';
+let previews;
+import { configured, googleEnabled, signIn, restoreSession, signOut, listMemories, listDirectPhotos, downloadPhoto, savePreview, uploadMemory } from './supabase.js?v=fotos2';
 
-import { startMail, stopMail } from './mail.js?v=bilhetes1';
+import { startMail, stopMail } from './mail.js?v=fotos2';
 const $ = (selector) => document.querySelector(selector);
 let user = null;
 let generation = 0;
@@ -87,10 +89,21 @@ function revokeUrl(url) { if (url) { URL.revokeObjectURL(url); objectUrls.delete
 
 const slides = new Map();
 const originals = new Map();
+const downloads = new Map();
+function fullSize(path) {
+  if (!downloads.has(path)) {
+    const task = downloadPhoto(path).finally(() => {
+      if (downloads.get(path) === task) downloads.delete(path);
+    });
+    downloads.set(path, task);
+  }
+  return downloads.get(path);
+}
+
 function original(path) {
   if (!originals.has(path)) {
     const current = generation;
-    originals.set(path, downloadPhoto(path).then(blob => {
+    originals.set(path, fullSize(path).then(blob => {
       if (current !== generation || !user) throw new Error();
       return trackedUrl(blob);
     }).catch(error => {
@@ -101,28 +114,66 @@ function original(path) {
   return originals.get(path);
 }
 
+const pending = new Set();
+let working = 0;
+function pump() {
+  while (working < 3 && pending.size) {
+    const button = pending.values().next().value;
+    pending.delete(button);
+    thumbnails.unobserve(button);
+    working++;
+    loadThumbnail(button).finally(() => { working--; pump(); });
+  }
+}
 const thumbnails = new IntersectionObserver(entries => {
   for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    thumbnails.unobserve(entry.target);
-    loadThumbnail(entry.target);
+    if (entry.isIntersecting && slides.has(entry.target)) pending.add(entry.target);
+    else pending.delete(entry.target);
   }
-}, { rootMargin: '180px' });
+  pump();
+}, { rootMargin: '280px' });
+
+async function thumbnail(memory, current) {
+  const cache = previews;
+  const path = await previewPath(memory);
+  const hit = await cache?.get(path);
+  if (hit) return hit;
+  if (current !== generation) return;
+  let blob;
+  try {
+    blob = await downloadPhoto(path);
+  } catch (error) {
+    if (![400,404].includes(error.status) || current !== generation) throw error;
+    const source = await fullSize(memory.photo_path);
+    if (current !== generation) return;
+    const bitmap = await createImageBitmap(source, { imageOrientation: 'from-image' });
+    try {
+      if (source.type === 'image/jpeg' && Math.max(bitmap.width, bitmap.height) <= 960) {
+        blob = source;
+      } else {
+        blob = await jpegVersion(bitmap, 960, .88);
+      }
+    } finally { bitmap.close(); }
+    // Outra sess?o pode ter criado esta vers?o entretanto. Nunca substituir.
+    if (current === generation && !memory.thumb_path) savePreview(path, blob).catch(() => {});
+  }
+  if (current === generation) cache?.put(path, blob);
+  return blob;
+}
 
 async function loadThumbnail(button) {
   const current = generation;
   try {
-    const direct = !button.dataset.thumb;
-    const source = direct ? await original(slides.get(button).photo_path) : await downloadPhoto(button.dataset.thumb);
+    const source = await thumbnail(slides.get(button), current);
     if (!user || current !== generation || !button.isConnected) return;
     const image = button.querySelector('img');
     image.onload = () => image.classList.add('ready');
     image.onerror = () => {
       button.dataset.error = 'true';
-      if (direct) originals.delete(button.dataset.path);
+      button.setAttribute('aria-label', 'Tentar novamente');
       revokeUrl(image.getAttribute('src'));
     };
-    image.src = direct ? source : trackedUrl(source);
+    image.src = trackedUrl(source);
     button.removeAttribute('data-error');
     button.setAttribute('aria-label', `Abrir fotografia: ${image.alt}`);
   } catch (error) {
@@ -135,6 +186,9 @@ async function loadThumbnail(button) {
 
 function showPublicAlbum() {
   stopMail();
+  previews = null;
+  pending.clear();
+  downloads.clear();
   slides.clear();
   originals.clear();
   activeSlide = null;
@@ -172,7 +226,7 @@ function showPublicAlbum() {
   objectUrls.clear();
   for (const selector of ['#photo-dialog', '#upload-dialog']) if ($(selector).open) $(selector).close();
 }
-window.addEventListener('session-expired', showPublicAlbum);
+window.addEventListener('session-expired', () => { clearPreviews(); showPublicAlbum(); });
 
 $('#logout-button').addEventListener('click', async () => {
   await signOut();
@@ -225,6 +279,7 @@ async function loadAlbum(reset = false) {
   if (reset) {
     offset = 0;
     for (const button of document.querySelectorAll('#memory-grid button')) {
+      pending.delete(button);
       thumbnails.unobserve(button);
       slides.delete(button);
       revokeUrl(button.querySelector('img').getAttribute('src'));
@@ -259,7 +314,7 @@ async function loadDirect(start = 0) {
     const { files, next } = await listDirectPhotos(start);
     if (!user || generation !== current) return;
     for (const file of files) {
-      renderMemory({ photo_path: file.photo_path, title: 'Fotografia do álbum' });
+      renderMemory({ photo_path: file.photo_path, version: file.version, title: 'Fotografia do álbum' });
     }
     const count = $('#direct-grid').childElementCount;
     $('#direct-files').hidden = !count && next === null;
@@ -408,10 +463,11 @@ async function initialize() {
       $('#google-login').disabled = true;
     }
     const member = await restoreSession();
-    if (!member) return;
+    if (!member) { clearPreviews(); return; }
     if ($('#login-dialog').open) $('#login-dialog').close();
     user = member;
     generation++;
+    previews = openPreviews(member.id);
     startMail(toast);
     $('#public-album').hidden = true;
     $('#private-album').hidden = false;

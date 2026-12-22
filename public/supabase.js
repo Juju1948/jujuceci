@@ -221,11 +221,20 @@ export async function listDirectPhotos(offset = 0) {
   return {
     files: rows.filter(row => row.id && directImage.test(row.name)).map(row => ({
       photo_path: row.name,
+      version: JSON.stringify([row.id, row.updated_at, row.metadata?.eTag, row.metadata?.size]),
       title: row.name.replace(/\.[^.]+$/, ''),
       bytes: Number(row.metadata?.size),
     })),
     next: rows.length === 100 ? offset + rows.length : null,
   };
+}
+
+export async function savePreview(path, blob) {
+  if (!/^[a-f0-9-]{36}\/thumb\.jpg$/.test(path)) throw new Error('Miniatura inválida');
+  return api(`/storage/v1/object/${BUCKET}/${path}`, {
+    method: 'POST', body: blob,
+    headers: { 'Content-Type': 'image/jpeg', 'x-upsert': 'false', 'Cache-Control': '3600' },
+  });
 }
 
 export async function downloadPhoto(path) {
