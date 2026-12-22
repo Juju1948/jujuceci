@@ -56,3 +56,20 @@ html.motion-paused *,html.page-hidden *{animation-play-state:paused!important}ht
   #direct-grid button:nth-child(9n+5){transform:rotate(-1.5deg)}
   .slide-control{background:#17171366}
 }
+
+/* Correio privado */
+#mail{padding:clamp(18px,4vw,46px);margin-bottom:60px;background:#efe9de;border:1px solid #e2d6c6;border-radius:12px}
+.mail-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+#mail h2{font-size:clamp(1.9rem,4vw,3rem);letter-spacing:-.04em;margin-top:6px}
+#compose textarea{width:100%;display:block;resize:vertical;min-height:148px;margin:24px 0 16px;padding:16px 20px;font:1.15rem/32px var(--serif);color:var(--ink);background:repeating-linear-gradient(#fffdf8 0 31px,#eee7de 31px 32px) 0 16px;border:1px solid #dcd2bf;border-radius:5px}
+#compose button{margin-left:auto}
+.mail-link{border:0;background:none;font-size:.9rem;color:var(--wine);padding:10px 0}
+.unread{display:inline-block;background:var(--wine);color:white;border-radius:30px;padding:2px 7px;font:600 .8rem/1.5 var(--sans)}
+#mail-status,#letters-status,#thread small{color:var(--wine);font-size:.875rem}
+#letters{width:min(600px,94vw)}
+#thread article{padding:18px 20px;margin:12px 0;border-radius:12px;background:#eceee5;max-width:93%}
+#thread article.mine{background:#f1e2df;margin-left:auto}
+#thread p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px;font:1.1rem/1.6 var(--serif)}
+#thread button,#reply{color:var(--wine);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:940px){.site-header:has(.mail-link:not([hidden])) .desktop-nav{display:none}}
+@media(max-width:600px){.site-header{gap:8px}.mail-link{font-size:.82rem}#logout-button{padding:8px 10px;min-height:42px}#logout-button svg{display:none}#mail{margin-bottom:36px}#inbox{padding:8px 12px;min-height:40px}#compose textarea{font-size:1rem;padding-inline:12px}}

@@ -9,8 +9,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://bdiqdlceldpdkywukkre.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
   <title>Lino & Cecilia — O nosso cantinho</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=bilhetes1">
+  <script type="module" src="app.js?v=bilhetes1"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -28,6 +28,7 @@
     <a class="wordmark" href="#inicio" aria-label="Lino e Cecilia, início"><span class="brand-heart">♡</span> l<span class="brand-amp">&</span>c<span class="brand-period">.</span></a>
     <nav class="desktop-nav" aria-label="Navegação principal"><a href="#cantinho">O nosso cantinho</a><a href="#memorias">Memórias</a><a href="#bilhete">Um bilhete</a></nav>
     <button class="button button-outline header-login" data-login><svg class="icon"><use href="#i-lock"/></svg><span>O nosso lugar</span></button>
+    <button class="mail-link" id="mail-link" hidden>Mensagens <b class="unread" hidden></b></button>
     <button class="button button-outline" id="logout-button" hidden><svg class="icon"><use href="#i-logout"/></svg>Sair</button>
   </header>
   <div class="wrap" id="entry-result" role="status" hidden></div>
@@ -57,6 +58,17 @@
       <svg class="intro-flower" viewBox="0 0 90 130" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5"><path d="M45 126V59m0 48C9 111 5 78 45 107m0-19c33 2 41-26 0 0"/><path d="M45 57C8 78 2 47 30 40 2 21 25 2 43 28 49-7 81 8 62 34c36-2 30 35-1 25 13 28-23 38-16-2Z"/><circle cx="46" cy="44" r="10"/></g></svg>
     </section>
     <section class="memories-section wrap" id="memorias" aria-labelledby="memories-title">
+      <section id="mail" hidden aria-labelledby="mail-title">
+        <div class="mail-heading">
+          <div><p class="eyebrow">ENTRE NÓS</p><h2 id="mail-title">Um bilhete <em id="recipient">para ti</em></h2></div>
+          <button class="button button-outline" id="inbox">Ler mensagens <b class="unread" hidden></b></button>
+        </div>
+        <form id="compose">
+          <textarea aria-label="Escreve uma mensagem" placeholder="Hoje lembrei-me de ti quando…" maxlength="4000" rows="4" required></textarea>
+          <div class="mail-heading"><span id="mail-status" role="status"></span>
+          <button class="button button-primary" type="submit" disabled><svg class="icon"><use href="#i-heart"/></svg>Enviar bilhete</button></div>
+        </form>
+      </section>
       <div class="section-heading"><div><p class="eyebrow">O NOSSO ÁLBUM</p><h2 id="memories-title">Instantes que ficam<em>.</em></h2></div><span class="small-note" id="album-label"><svg class="icon"><use href="#i-lock"/></svg>Só para os nossos olhos</span><button class="button button-primary" id="add-memory" hidden><svg class="icon"><use href="#i-plus"/></svg>Guardar um momento</button></div>
       <div id="public-album" class="public-album">
         <div class="album-previews" aria-hidden="true"><div class="preview-card preview-one"><div class="paper-scene scene-sunset"><span></span></div><p class="handwritten">os dias mais leves</p></div><div class="preview-card preview-two"><div class="paper-scene scene-night"><span>☾</span><i>✧</i><b>✦</b></div><p class="handwritten">conversas sem fim</p></div><div class="preview-card preview-three"><div class="paper-scene scene-flower"><span>✿</span></div><p class="handwritten">o que nos faz sorrir</p></div></div>
@@ -78,6 +90,14 @@
   <dialog class="modal surprise-modal" id="surprise-dialog" aria-labelledby="surprise-title"><button class="icon-button close-dialog" aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button><span class="surprise-star" aria-hidden="true">✳</span><p class="eyebrow">UM MIMINHO PARA TI</p><h2 id="surprise-title">Só para te lembrar…</h2><p class="surprise-message" id="surprise-message"></p><span class="handwritten">há coisas boas que cabem num bilhete.</span><button class="button button-outline" id="another-surprise">Mais um miminho</button></dialog>
   <dialog class="modal upload-modal" id="upload-dialog" aria-labelledby="upload-title"><button class="icon-button close-dialog" aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button><p class="eyebrow">MAIS UMA PÁGINA NOSSA</p><h2 id="upload-title">Guardar um <em>instante.</em></h2><form id="upload-form"><label class="file-drop" id="file-drop" for="memory-file"><svg class="icon"><use href="#i-photo"/></svg><span id="file-label">Escolhe uma fotografia</span><small>JPG, PNG ou WebP · até 25 MB</small><input type="file" id="memory-file" accept="image/jpeg,image/png,image/webp" required></label><label for="memory-title">Uma legenda para recordar</label><input id="memory-title" maxlength="120" placeholder="O melhor foi a companhia…" required><label for="memory-date">Quando foi? <span class="optional">(opcional)</span></label><input id="memory-date" type="date"><p class="upload-hint">A fotografia é reduzida antes do envio para poupar dados.</p><button class="button button-primary" type="submit" id="upload-submit">Guardar no nosso álbum</button><p class="form-status" id="upload-status" role="status"></p></form></dialog>
   <dialog class="lightbox" id="photo-dialog" aria-label="Fotografia do álbum"><button class="icon-button close-dialog" aria-label="Fechar fotografia"><svg class="icon"><use href="#i-close"/></svg></button><button id="previous-photo" class="slide-control" aria-label="Fotografia anterior">&lsaquo;</button><button id="next-photo" class="slide-control" aria-label="Fotografia seguinte">&rsaquo;</button><img id="full-photo" alt=""><p id="photo-caption"></p><p id="photo-status" role="status"></p></dialog>
+  <dialog class="modal" id="letters" aria-label="Mensagens privadas">
+    <button class="icon-button close-dialog" aria-label="Fechar mensagens"><svg class="icon"><use href="#i-close"/></svg></button>
+    <p class="eyebrow">ENTRE NÓS</p><h2>Mensagens</h2>
+    <button class="text-button" id="reply">Escrever um bilhete</button>
+    <p role="status" id="letters-status"></p>
+    <div id="thread"></div>
+    <button class="button button-outline" id="older" hidden>Ver anteriores</button>
+  </dialog>
   <div class="toast" id="toast" role="status" hidden></div>
   <noscript><div class="noscript-message">O cantinho continua aqui. Activa o JavaScript para abrir os bilhetes surpresa e entrar no álbum privado.</div></noscript>
 </body>

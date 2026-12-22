@@ -1,5 +1,6 @@
-import { configured, googleEnabled, signIn, restoreSession, signOut, listMemories, listDirectPhotos, downloadPhoto, uploadMemory } from './supabase.js';
+import { configured, googleEnabled, signIn, restoreSession, signOut, listMemories, listDirectPhotos, downloadPhoto, uploadMemory } from './supabase.js?v=bilhetes1';
 
+import { startMail, stopMail } from './mail.js?v=bilhetes1';
 const $ = (selector) => document.querySelector(selector);
 let user = null;
 let generation = 0;
@@ -133,6 +134,7 @@ async function loadThumbnail(button) {
 }
 
 function showPublicAlbum() {
+  stopMail();
   slides.clear();
   originals.clear();
   activeSlide = null;
@@ -410,6 +412,7 @@ async function initialize() {
     if ($('#login-dialog').open) $('#login-dialog').close();
     user = member;
     generation++;
+    startMail(toast);
     $('#public-album').hidden = true;
     $('#private-album').hidden = false;
     $('#add-memory').hidden = false;

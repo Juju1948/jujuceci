@@ -207,6 +207,10 @@ export async function listMemories(offset = 0) {
   return api(`/rest/v1/memories?select=id,title,taken_on,photo_path,thumb_path,created_at&order=created_at.desc,id.desc&limit=12&offset=${Math.max(0, offset)}`);
 }
 
+export function correio(acao, dados = {}) {
+  return api('/rest/v1/rpc/correio', { method: 'POST', json: { acao, ...dados } });
+}
+
 // Os envios pelo painel não têm registos em memories nem miniaturas.
 const directImage = /^[^/\\\x00-\x1f]+\.(?:jpe?g|webp|png)$/i;
 export async function listDirectPhotos(offset = 0) {
