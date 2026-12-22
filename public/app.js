@@ -84,6 +84,22 @@ $('#google-login').addEventListener('click', async () => {
 function trackedUrl(blob) { const url = URL.createObjectURL(blob); objectUrls.add(url); return url; }
 function revokeUrl(url) { if (url) { URL.revokeObjectURL(url); objectUrls.delete(url); } }
 
+const slides = new Map();
+const originals = new Map();
+function original(path) {
+  if (!originals.has(path)) {
+    const current = generation;
+    originals.set(path, downloadPhoto(path).then(blob => {
+      if (current !== generation || !user) throw new Error();
+      return trackedUrl(blob);
+    }).catch(error => {
+      if (current === generation) originals.delete(path);
+      throw error;
+    }));
+  }
+  return originals.get(path);
+}
+
 const thumbnails = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
@@ -95,11 +111,17 @@ const thumbnails = new IntersectionObserver(entries => {
 async function loadThumbnail(button) {
   const current = generation;
   try {
-    const blob = await downloadPhoto(button.dataset.thumb);
+    const direct = !button.dataset.thumb;
+    const source = direct ? await original(slides.get(button).photo_path) : await downloadPhoto(button.dataset.thumb);
     if (!user || current !== generation || !button.isConnected) return;
     const image = button.querySelector('img');
-    revokeUrl(image.getAttribute('src'));
-    image.src = trackedUrl(blob);
+    image.onload = () => image.classList.add('ready');
+    image.onerror = () => {
+      button.dataset.error = 'true';
+      if (direct) originals.delete(button.dataset.path);
+      revokeUrl(image.getAttribute('src'));
+    };
+    image.src = direct ? source : trackedUrl(source);
     button.removeAttribute('data-error');
     button.setAttribute('aria-label', `Abrir fotografia: ${image.alt}`);
   } catch (error) {
@@ -111,6 +133,9 @@ async function loadThumbnail(button) {
 }
 
 function showPublicAlbum() {
+  slides.clear();
+  originals.clear();
+  activeSlide = null;
   $('#direct-grid').replaceChildren();
   $('#direct-files').hidden = true;
   $('#direct-status').textContent = '';
@@ -157,7 +182,9 @@ function renderMemory(memory) {
   figure.className = 'memory-card';
   const button = document.createElement('button');
   button.className = 'memory-photo-button';
-  button.dataset.thumb = memory.thumb_path;
+  slides.set(button, memory);
+  if (memory.thumb_path) button.dataset.thumb = memory.thumb_path;
+  button.dataset.path = memory.photo_path;
   button.setAttribute('aria-label', `Abrir fotografia: ${memory.title}`);
   const img = document.createElement('img');
   img.alt = memory.title;
@@ -165,8 +192,13 @@ function renderMemory(memory) {
   button.append(img);
   button.addEventListener('click', async () => {
     if (button.hasAttribute('data-error')) { await loadThumbnail(button); return; }
-    openPhoto(memory);
+    openPhoto(button);
   });
+  if (!memory.thumb_path) {
+    $('#direct-grid').append(button);
+    thumbnails.observe(button);
+    return;
+  }
   const caption = document.createElement('figcaption');
   const title = document.createElement('h3');
   title.textContent = memory.title;
@@ -190,10 +222,12 @@ async function loadAlbum(reset = false) {
   $('#load-more').disabled = true;
   if (reset) {
     offset = 0;
-    thumbnails.disconnect();
+    for (const button of document.querySelectorAll('#memory-grid button')) {
+      thumbnails.unobserve(button);
+      slides.delete(button);
+      revokeUrl(button.querySelector('img').getAttribute('src'));
+    }
     $('#memory-grid').replaceChildren();
-    for (const url of objectUrls) URL.revokeObjectURL(url);
-    objectUrls.clear();
   }
   try {
     const memories = await listMemories(offset);
@@ -223,50 +257,70 @@ async function loadDirect(start = 0) {
     const { files, next } = await listDirectPhotos(start);
     if (!user || generation !== current) return;
     for (const file of files) {
-      const button = document.createElement('button');
-      button.className = 'button button-outline';
-      const size = file.bytes > 0 ? ' · ' + (file.bytes / 1048576).toFixed(1) + ' MB' : '';
-      button.textContent = file.title + size;
-      button.addEventListener('click', () => openPhoto(file));
-      $('#direct-grid').append(button);
+      renderMemory({ photo_path: file.photo_path, title: 'Fotografia do álbum' });
     }
     const count = $('#direct-grid').childElementCount;
     $('#direct-files').hidden = !count && next === null;
     if (count) $('#empty-album').hidden = true;
-    $('#direct-status').textContent = count + ' ficheiro(s). Toca no nome para abrir a foto e poupar dados.';
+    $('#direct-status').textContent = '';
     more.hidden = next === null;
-    more.textContent = 'Ver mais ficheiros';
+    more.textContent = 'Ver mais fotografias';
     more.onclick = () => loadDirect(next);
   } catch {
     if (!user || generation !== current) return;
     $('#direct-files').hidden = false;
-    $('#direct-status').textContent = 'Entraste, mas não foi possível consultar o Storage privado.';
+    $('#direct-status').textContent = 'Não foi possível abrir as fotografias.';
     more.hidden = false;
     more.textContent = 'Tentar novamente';
     more.onclick = () => loadDirect(start);
   } finally { if (generation === current) more.disabled = false; }
 }
 
-async function openPhoto(memory) {
-  const current = generation;
+let activeSlide = null;
+const viewer = $('#photo-dialog');
+function moveSlide(step) {
+  const buttons = [...document.querySelectorAll('#private-album .memory-photo-button')];
+  if (buttons.length && viewer.open) openPhoto(buttons[(buttons.indexOf(activeSlide) + step + buttons.length) % buttons.length]);
+}
+$('#previous-photo').onclick = () => moveSlide(-1);
+$('#next-photo').onclick = () => moveSlide(1);
+viewer.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft') moveSlide(-1);
+  if (event.key === 'ArrowRight') moveSlide(1);
+});
+let touchStart;
+viewer.addEventListener('touchstart', e => { touchStart = e.touches[0]; }, { passive: true });
+viewer.addEventListener('touchend', e => {
+  if (!touchStart) return;
+  const dx = e.changedTouches[0].clientX - touchStart.clientX;
+  const dy = e.changedTouches[0].clientY - touchStart.clientY;
+  if (Math.abs(dx) > Math.max(55, Math.abs(dy))) moveSlide(dx < 0 ? 1 : -1);
+  touchStart = null;
+});
+
+async function openPhoto(button) {
+  const memory = slides.get(button);
+  if (!user || !memory) return;
+  activeSlide = button;
   const request = ++photoRequest;
   const image = $('#full-photo');
-  revokeUrl(image.getAttribute('src'));
   image.removeAttribute('src');
   image.alt = memory.title;
-  $('#photo-caption').textContent = memory.title;
+  const buttons = [...document.querySelectorAll('#private-album .memory-photo-button')];
+  for (const control of viewer.querySelectorAll('.slide-control')) control.hidden = buttons.length < 2;
+  $('#photo-caption').textContent = (memory.thumb_path ? memory.title + ' · ' : '') + (buttons.indexOf(button) + 1) + ' / ' + buttons.length;
   $('#photo-status').textContent = 'A abrir a fotografia…';
-  $('#photo-dialog').showModal();
+  if (!viewer.open) viewer.showModal();
   try {
-    const blob = await downloadPhoto(memory.photo_path);
-    if (current !== generation || request !== photoRequest || !user || !$('#photo-dialog').open) return;
-    image.src = trackedUrl(blob);
+    const src = await original(memory.photo_path);
+    if (request !== photoRequest || !user || !viewer.open) return;
+    image.src = src;
     $('#photo-status').textContent = '';
-  } catch (error) { if (current === generation && request === photoRequest) $('#photo-status').textContent = error.message; }
+  } catch (error) { if (request === photoRequest) $('#photo-status').textContent = error.message; }
 }
-$('#photo-dialog').addEventListener('close', () => {
+viewer.addEventListener('close', () => {
   photoRequest++;
-  revokeUrl($('#full-photo').getAttribute('src'));
+  activeSlide = null;
   $('#full-photo').removeAttribute('src');
 });
 

@@ -15,7 +15,44 @@ html.motion-paused *,html.page-hidden *{animation-play-state:paused!important}ht
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #entry-result{padding:1rem;background:#f2dfd9;color:var(--wine-dark);border-radius:8px}
-#direct-files{margin-bottom:2rem}
-#direct-status{margin:.6rem 0 1rem}
-#direct-grid{gap:.75rem}
-#direct-grid button{overflow-wrap:anywhere;min-width:0;padding:.8rem}
+
+#direct-status:not(:empty){margin:1rem 0}
+#direct-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-rows:min(23vw,292px);
+  grid-auto-flow:dense;
+  gap:clamp(10px,1.6vw,24px);
+  margin-bottom:2rem;
+}
+#direct-grid .memory-photo-button{
+  height:100%;aspect-ratio:auto;border-radius:3px;
+  background:linear-gradient(130deg,#ece3d6,#dedacc);
+  box-shadow:0 4px 14px #48362912;
+}
+#direct-grid button:nth-child(9n+1),#direct-grid button:nth-child(9n+8){grid-column:span 2;grid-row:span 2}
+#direct-grid button:nth-child(9n+8){grid-column:2/4}
+#direct-grid button:nth-child(9n+4),#direct-grid button:nth-child(9n+5),#direct-grid button:nth-child(9n+6){grid-row:span 2}
+#direct-grid button:nth-child(9n+5){
+  border:clamp(6px,1vw,15px) solid #fffdf7;border-bottom-width:clamp(20px,3vw,44px);
+  transform:rotate(-2deg);box-shadow:0 9px 22px #48362926;
+}
+#direct-grid button img{opacity:0;transition:opacity .55s,transform .8s;object-position:50% 36%}
+#direct-grid button img.ready{opacity:1}
+#direct-grid button:not([data-error]):after{content:none}
+#direct-grid button[data-error]:after{display:block}
+#direct-grid button:only-child{grid-column:1/-1}
+.lightbox{background:#171713;max-width:96vw;min-width:min(92vw,500px)}
+.lightbox::backdrop{background:#120f0de8}
+.lightbox img{max-height:82dvh}
+.lightbox #photo-caption{font-family:var(--serif);font-size:1.1rem}
+.slide-control{position:absolute;z-index:2;top:45%;width:44px;height:48px;border:0;border-radius:50%;color:white;background:#17171388;font:2rem/1 Georgia}
+#previous-photo{left:10px}
+#next-photo{right:10px}
+@media(max-width:650px){
+  #direct-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:54vw;gap:12px}
+  #direct-grid button:nth-child(n){grid-column:auto;grid-row:auto}
+  #direct-grid button:nth-child(5n+1){grid-column:1/-1}
+  #direct-grid button:nth-child(9n+5){transform:rotate(-1.5deg)}
+  .slide-control{background:#17171366}
+}
