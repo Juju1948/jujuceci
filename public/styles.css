@@ -77,8 +77,6 @@ h1{font-size:clamp(2.9rem,6.6vw,5.6rem);line-height:1.02;max-width:9.5em;letter-
 .hero h1 em{color:var(--sun)}
 .hero-description{margin-top:22px;max-width:29em;font-size:1.125rem;text-shadow:0 1px 10px #1c0f2a55}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.sky-control{position:absolute;left:max(24px,50% - 580px);bottom:30px;display:flex;align-items:center;gap:14px;padding:6px 18px;border-radius:99px;background:#1c0f2a80;font-weight:600;font-size:.9375rem}
-.sky-control input{width:170px}
 
 /* Capulana: a costura entre as partes da página */
 .cloth{height:30px;background:url(assets/capulana.svg) 0 0/60px;animation:cloth 14s linear infinite}
@@ -152,8 +150,6 @@ input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:9px;b
 input[type=range]::-moz-range-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--ember) var(--p,0%),#e9b8ac 0)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:var(--sun);border:3px solid var(--card)}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--sun);border:3px solid var(--card)}
-.sky-control input::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,#2b1a4a,#f59a63 26%,#7cc3dc 50%,#ffb03b 73%,#2b1a4a 88%)}
-.sky-control input::-moz-range-track{height:8px;background:linear-gradient(90deg,#2b1a4a,#f59a63 26%,#7cc3dc 50%,#ffb03b 73%,#2b1a4a 88%)}
 /* Surpresas */
 [data-tipo=surpresa] .recanto-list,[data-tipo=video] .recanto-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));align-items:start}
 .gift{padding:26px 22px 14px;border-radius:var(--r);background:var(--base);display:grid;gap:10px;justify-items:center;text-align:center}
@@ -349,8 +345,10 @@ html.motion-paused{scroll-behavior:auto}
 @media(max-width:940px){
   .site-header:has(.mail-link:not([hidden])) .desktop-nav{display:none}
   .recantos{grid-template-columns:minmax(0,1fr)}
-  #recanto-nav{flex-direction:row;overflow-x:auto;padding:12px;scrollbar-width:none}
-  #recanto-nav button{flex-shrink:0}
+  #recanto-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:14px 12px}
+  #recanto-nav button{position:relative;justify-content:center;min-height:50px;padding:6px 2px;border-radius:16px;background:var(--card);font-size:clamp(.875rem,4vw,1rem)}
+  #recanto-nav button[aria-pressed=true]{background:var(--plum)}
+  #recanto-nav b{position:absolute;top:-7px;right:-3px;padding-inline:7px}
   .note-layout{gap:44px}
 }
 @media(max-width:700px){
@@ -364,7 +362,6 @@ html.motion-paused{scroll-behavior:auto}
   .orbit{width:100%;top:59%;bottom:20%}
   .hills{height:26%}
   .couple{right:50%;translate:50% 0;bottom:6%;width:250px}
-  .sky-control{left:50%;translate:-50% 0;bottom:14px;white-space:nowrap}.sky-control input{width:130px}
   .quick,.intro-section .wrap,.note-layout{grid-template-columns:minmax(0,1fr)}
   .hug-button{padding:20px}
   #nosso{padding-top:44px}

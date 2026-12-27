@@ -20,7 +20,6 @@ const sky = [
 ];
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 const hero = $('#inicio');
-const slider = $('#sky-hour');
 let night = false;
 
 function paint(hour) {
@@ -43,13 +42,12 @@ function paint(hour) {
   const dark = hour < 5 ? 1 : hour < 6.5 ? (6.5 - hour) / 1.5 : hour > 20 ? 1 : hour > 18 ? (hour - 18) / 2 : 0;
   hero.style.setProperty('--stars', dark);
   night = dark > .5;
-  const h = Math.floor(hour) % 24, m = Math.floor(hour % 1 * 60);
-  slider.setAttribute('aria-valuetext', `${h}h${String(m).padStart(2, '0')}`);
 }
-const now = new Date();
-slider.value = now.getHours() + now.getMinutes() / 60;
-slider.addEventListener('input', () => paint(Number(slider.value)));
-paint(Number(slider.value));
+// Hora de Moçambique (UTC+2 todo o ano), seja qual for o fuso do aparelho.
+const followSky = () => paint((Date.now() / 3600000 + 2) % 24);
+followSky();
+setInterval(followSky, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) followSky(); });
 
 // Pétalas de dia, pirilampos à noite --------------------------------------------
 const canvas = $('#petals');

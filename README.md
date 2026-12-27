@@ -16,7 +16,7 @@ O servidor serve **exclusivamente `public/`**. Não usar um servidor HTTP na rai
 
 ## O que está feito
 
-- Página responsiva com um céu que segue a hora local (e que se pode arrastar), pétalas de dia e pirilampos à noite.
+- Página responsiva com um céu que segue a hora de Moçambique, pétalas de dia e pirilampos à noite.
 - Recantos privados: cantadas, bucket list, metas, surpresas com data, músicas, gravações, vídeos, quiz, diário e abraço virtual.
 - Bilhetes editáveis durante 15 minutos (prazo confirmado no servidor) e memórias que se podem apagar.
 - Bilhete que se abre, mensagens surpresa, pausa de animações e `prefers-reduced-motion`.
