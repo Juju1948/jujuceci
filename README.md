@@ -1,6 +1,6 @@
-# Lino & Cecilia · O nosso cantinho
+# j&c · O nosso cantinho
 
-Site em português, com HTML, CSS e JavaScript nativos. Sem framework, npm, `node_modules`, compilação, CDN, fontes remotas ou analytics. O tom é carinhoso e leve, sem rótulos ou datas de relacionamento.
+Site em português, com HTML, CSS e JavaScript nativos. Sem framework, npm, `node_modules`, compilação, CDN ou analytics. As fontes (Yeseva One, Figtree e Caveat, licença OFL) são servidas localmente. O tom é carinhoso e leve, sem rótulos ou datas de relacionamento.
 
 ## Abrir no computador
 
@@ -16,7 +16,9 @@ O servidor serve **exclusivamente `public/`**. Não usar um servidor HTTP na rai
 
 ## O que está feito
 
-- Página responsiva com ilustrações SVG locais, fotografias em papel e efeitos CSS suaves.
+- Página responsiva com um céu que segue a hora local (e que se pode arrastar), pétalas de dia e pirilampos à noite.
+- Recantos privados: cantadas, bucket list, metas, surpresas com data, músicas, gravações, vídeos, quiz, diário e abraço virtual.
+- Bilhetes editáveis durante 15 minutos (prazo confirmado no servidor) e memórias que se podem apagar.
 - Bilhete que se abre, mensagens surpresa, pausa de animações e `prefers-reduced-motion`.
 - Integração REST com Supabase Auth: Google, PKCE e renovação da sessão.
 - Álbum privado com paginação; miniaturas carregadas quando se aproximam do ecrã.
@@ -27,6 +29,10 @@ O servidor serve **exclusivamente `public/`**. Não usar um servidor HTTP na rai
 Enquanto o Google estiver desactivado, a apresentação, o bilhete e as surpresas funcionam. O álbum permanece fechado. As ilustrações públicas não são fotografias pessoais.
 
 ## Ligar o Supabase
+
+A pasta `supabase/` existe só no computador e não é versionada. Guardar uma cópia de segurança. Ordem de execução: `schema.sql`, `configure-members.sql`, `mensagens.sql`, `recantos.sql`.
+
+Os bilhetes ficam em `private.bilhetes`, os recantos em `private.recantos` e os áudios e vídeos no bucket privado `our-media`. Não há acesso directo às tabelas: tudo passa pelas funções `correio` e `recanto`.
 
 Usar um projecto dedicado. Não é preciso fornecer credenciais administrativas a este site.
 
@@ -39,7 +45,7 @@ Usar um projecto dedicado. Não é preciso fornecer credenciais administrativas 
 7. Em `public/config.js`, j? est?o preenchidos `supabaseUrl` e `supabasePublishableKey` com o URL e a chave **publishable** (`sb_publishable_...`) do projecto. A chave `anon` legada também é aceite. Estas duas informações são públicas. **Nunca colocar `service_role`, `sb_secret_...`, Client Secret Google ou palavras-passe neste ficheiro.** O cliente recusa chaves administrativas.
 8. Entrar com cada conta autorizada e enviar as fotografias pelo botão **Guardar um momento**. A pasta local `photos/` nunca é copiada automaticamente.
 
-A política usa a identidade Google, email confirmado e a lista privada. Trocar os dois emails exige alterar a lista no SQL Editor. O frontend não permite gerir permissões. O SQL concede ao álbum apenas leitura e inserção; exclusão e edição de memórias não fazem parte desta versão. Objectos de um envio incompleto podem ser limpos sem apagar memórias já guardadas.
+A política usa a identidade Google, email confirmado e a lista privada. Trocar os dois emails exige alterar a lista no SQL Editor. O frontend não permite gerir permissões. As memórias podem ser apagadas pelas duas contas; a edição não faz parte desta versão. Objectos de um envio incompleto podem ser limpos sem apagar memórias já guardadas.
 
 Se o projecto Supabase já tiver políticas Storage permissivas, revê-as antes de usar este esquema: políticas permissivas podem somar acessos. É por isso que se recomenda um projecto dedicado.
 
@@ -75,7 +81,7 @@ Em ambos os serviços, publicar **só `public/`**, actualizar o Site URL e os re
 
 ## Dados e desempenho
 
-As animações não fazem pedidos de rede. HTML, CSS, JS e SVG são locais. O primeiro acesso descarrega esses ficheiros; login, envio e visualização de fotografias também consomem dados. A galeria usa miniaturas e só pede a fotografia maior ao abri-la. Não há vídeos automáticos, música ou service worker a guardar conteúdo privado.
+As animações não fazem pedidos de rede. HTML, CSS, JS e SVG são locais. O primeiro acesso descarrega esses ficheiros; login, envio e visualização de fotografias também consomem dados. A galeria usa miniaturas e só pede a fotografia maior ao abri-la. Vídeos e áudios só são descarregados ao tocar neles. Não há service worker a guardar conteúdo privado.
 
 Os originais de `photos/` estão ignorados por Git e pelo Vercel, e fora da pasta publicada. Não foram alterados. Não adicionar essas fotografias a um repositório público.
 

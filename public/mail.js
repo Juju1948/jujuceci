@@ -1,4 +1,4 @@
-import { correio } from './supabase.js?v=fotos2';
+import { correio } from './supabase.js?v=jc1';
 
 const $ = selector => document.querySelector(selector);
 const box = $('#letters');
@@ -54,6 +54,61 @@ async function check() {
   } finally { state.checking = false; }
 }
 
+// O servidor volta a confirmar os 15 minutos; aqui só se mostra o tempo que resta.
+function allowEdit(article, body, note, state) {
+  const end = Date.now() + note.segundos * 1000;
+  const open = document.createElement('button');
+  open.className = 'text-button';
+  const tick = () => {
+    const left = Math.ceil((end - Date.now()) / 60000);
+    if (state !== session || !article.isConnected || left <= 0) { clearInterval(timer); open.remove(); return; }
+    open.textContent = 'Editar (' + left + ' min)';
+  };
+  const timer = setInterval(tick, 5000);
+  open.textContent = 'Editar (' + Math.ceil(note.segundos / 60) + ' min)';
+  open.onclick = () => {
+    const editor = document.createElement('form');
+    editor.className = 'edit-note';
+    const area = document.createElement('textarea');
+    area.maxLength = 4000;
+    area.required = true;
+    area.rows = 4;
+    area.value = body.textContent;
+    area.setAttribute('aria-label', 'Editar o bilhete');
+    const save = document.createElement('button');
+    save.textContent = 'Guardar alteração';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = 'Cancelar';
+    const hint = document.createElement('small');
+    hint.setAttribute('role', 'status');
+    save.className = cancel.className = 'text-button';
+    const close = () => { editor.remove(); body.hidden = open.hidden = false; };
+    cancel.onclick = close;
+    editor.onsubmit = async event => {
+      event.preventDefault();
+      const texto = area.value.trim();
+      if (!texto) return;
+      save.disabled = true;
+      try {
+        await correio('editar', { texto, numero: note.id });
+        if (state !== session) return;
+        body.textContent = texto;
+        close();
+        state.toast('Bilhete alterado.');
+      } catch (error) {
+        save.disabled = false;
+        hint.textContent = error.status === 400 ? 'Já passaram os 15 minutos. Este bilhete fica como está.' : 'Não foi possível guardar. Tenta novamente.';
+      }
+    };
+    editor.append(area, save, cancel, hint);
+    body.hidden = open.hidden = true;
+    body.after(editor);
+    area.focus();
+  };
+  article.append(open);
+}
+
 async function list(older = false) {
   const state = session;
   if (!state) return;
@@ -79,7 +134,9 @@ async function list(older = false) {
       meta.textContent = (note.meu ? 'Tu' : data.nome) + ' · ' + new Date(note.enviado).toLocaleString('pt-MZ', {dateStyle:'medium',timeStyle:'short'});
       const body = document.createElement('p');
       body.textContent = note.mensagem;
+      if (note.editado) meta.textContent += ' · editado';
       article.append(meta, body);
+      if (note.segundos > 0) allowEdit(article, body, note, state);
       if (!note.meu && !note.lido) {
         const read = document.createElement('button');
         read.className = 'text-button';

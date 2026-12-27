@@ -1,8 +1,10 @@
-import { openPreviews, clearPreviews, previewPath } from './previews.js?v=fotos2';
+import { openPreviews, clearPreviews, previewPath } from './previews.js?v=jc1';
 let previews;
-import { configured, googleEnabled, signIn, restoreSession, signOut, listMemories, listDirectPhotos, downloadPhoto, savePreview, uploadMemory } from './supabase.js?v=fotos2';
+import { configured, googleEnabled, signIn, restoreSession, signOut, listMemories, listDirectPhotos, downloadPhoto, savePreview, uploadMemory, deleteMemory } from './supabase.js?v=jc1';
 
-import { startMail, stopMail } from './mail.js?v=fotos2';
+import { startMail, stopMail } from './mail.js?v=jc1';
+import { startRecantos, stopRecantos } from './recantos.js?v=jc1';
+import { burst } from './efeitos.js?v=jc1';
 const $ = (selector) => document.querySelector(selector);
 let user = null;
 let generation = 0;
@@ -35,7 +37,7 @@ function openLogin(message = '') {
 }
 
 document.querySelectorAll('[data-login]').forEach(button => button.addEventListener('click', () => {
-  if (user) { $('#memorias').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (user) { $('#nosso').scrollIntoView({ behavior: 'smooth' }); return; }
   openLogin();
 }));
 
@@ -50,7 +52,7 @@ document.querySelectorAll('dialog').forEach(dialog => {
 
 function surprise() { $('#surprise-message').textContent = messages[surpriseIndex++ % messages.length]; }
 $('#surprise-button').addEventListener('click', () => { surprise(); $('#surprise-dialog').showModal(); });
-$('#another-surprise').addEventListener('click', surprise);
+$('#another-surprise').addEventListener('click', event => { surprise(); burst(event.currentTarget); });
 
 let paused = false;
 try { paused = localStorage.getItem('lc.motion') === 'paused'; } catch { /* preferência opcional */ }
@@ -186,6 +188,10 @@ async function loadThumbnail(button) {
 
 function showPublicAlbum() {
   stopMail();
+  stopRecantos();
+  $('#nosso').hidden = true;
+  $('#delete-photo').hidden = true;
+  document.querySelectorAll('[data-member]').forEach(el => { el.hidden = true; });
   previews = null;
   pending.clear();
   downloads.clear();
@@ -366,6 +372,8 @@ async function openPhoto(button) {
   const buttons = [...document.querySelectorAll('#private-album .memory-photo-button')];
   for (const control of viewer.querySelectorAll('.slide-control')) control.hidden = buttons.length < 2;
   $('#photo-caption').textContent = (memory.thumb_path ? memory.title + ' · ' : '') + (buttons.indexOf(button) + 1) + ' / ' + buttons.length;
+  // Só as memórias com registo se apagam aqui; as do painel gerem-se no Supabase.
+  $('#delete-photo').hidden = !memory.thumb_path;
   $('#photo-status').textContent = 'A abrir a fotografia…';
   if (!viewer.open) viewer.showModal();
   try {
@@ -379,6 +387,24 @@ viewer.addEventListener('close', () => {
   photoRequest++;
   activeSlide = null;
   $('#full-photo').removeAttribute('src');
+});
+
+$('#delete-photo').addEventListener('click', async () => {
+  const button = activeSlide;
+  const memory = slides.get(button);
+  if (!user || !memory?.id || !confirm('Apagar «' + memory.title + '» e a sua fotografia? Não dá para recuperar.')) return;
+  const current = generation;
+  $('#delete-photo').disabled = true;
+  try {
+    const clean = await deleteMemory(memory);
+    if (current !== generation) return;
+    originals.delete(memory.photo_path);
+    viewer.close();
+    toast(clean ? 'A memória e a fotografia foram apagadas.' : 'A memória saiu do álbum, mas o ficheiro ficou no Storage privado.');
+    await loadAlbum(true);
+  } catch (error) {
+    if (current === generation) $('#photo-status').textContent = error.status === 403 ? 'Apagar ainda não está activo no Supabase.' : error.message;
+  } finally { $('#delete-photo').disabled = false; }
 });
 
 function openUpload() {
@@ -468,7 +494,10 @@ async function initialize() {
     user = member;
     generation++;
     previews = openPreviews(member.id);
+    $('#nosso').hidden = false;
+    document.querySelectorAll('[data-member]').forEach(el => { el.hidden = false; });
     startMail(toast);
+    startRecantos(toast);
     $('#public-album').hidden = true;
     $('#private-album').hidden = false;
     $('#add-memory').hidden = false;
@@ -476,9 +505,9 @@ async function initialize() {
     $('#logout-button').hidden = false;
     document.querySelectorAll('.header-login').forEach(button => { button.hidden = true; });
     const firstName = member.user_metadata?.given_name || member.user_metadata?.full_name?.split(' ')[0] || 'tu';
-    $('#welcome-label').textContent = `Olá, ${firstName}. Este cantinho também é teu.`;
-    if (returning) history.replaceState(null, '', location.pathname + '#memorias');
-    $('#memorias').scrollIntoView({ behavior: 'instant' });
+    $('#welcome-label').textContent = `Olá, ${firstName}.`;
+    if (returning) history.replaceState(null, '', location.pathname + '#nosso');
+    $('#nosso').scrollIntoView({ behavior: 'instant' });
     await Promise.all([loadAlbum(), loadDirect()]);
   } catch (error) {
     showPublicAlbum();

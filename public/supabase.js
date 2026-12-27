@@ -45,13 +45,13 @@ function forgetSession() {
   sessionStorage.removeItem(VERIFIER_KEY);
 }
 
-async function raw(path, { method = 'GET', json, body, headers = {}, token, blob = false } = {}) {
+async function raw(path, { method = 'GET', json, body, headers = {}, token, blob = false, wait = 30000 } = {}) {
   if (!configured) throw new AccessError('O acesso privado ainda está a ser preparado.');
   const controller = new AbortController();
   const scope = requests.signal;
   const cancel = () => controller.abort();
   scope.addEventListener('abort', cancel, { once: true });
-  const timeout = setTimeout(cancel, 30000);
+  const timeout = setTimeout(cancel, wait);
   try {
     const response = await fetch(`${base}${path}`, {
       method,
@@ -209,6 +209,58 @@ export async function listMemories(offset = 0) {
 
 export function correio(acao, dados = {}) {
   return api('/rest/v1/rpc/correio', { method: 'POST', json: { acao, ...dados } });
+}
+
+export function recanto(p_acao, p_tipo = null, p_dados = {}, p_id = null) {
+  return api('/rest/v1/rpc/recanto', { method: 'POST', json: { p_acao, p_tipo, p_dados, p_id } });
+}
+
+const MEDIA = 'our-media';
+const mediaPath = /^[0-9a-f-]{36}\/(audio|video)\.(webm|ogg|m4a|mp3|mp4|mov)$/;
+const mediaTypes = {
+  audio: { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/mpeg': 'mp3' },
+  video: { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' },
+};
+const LONG = 15 * 60 * 1000; // Um vídeo numa ligação móvel pode demorar.
+
+// Envia o ficheiro para o bucket privado e só depois o regista na lista.
+export async function uploadMedia(tipo, blob, titulo) {
+  const type = blob.type.split(';')[0].toLowerCase();
+  const extension = mediaTypes[tipo]?.[type];
+  if (!extension) throw new AccessError('Este formato não é aceite.');
+  if (blob.size > 50 * 1024 * 1024) throw new AccessError('O ficheiro tem mais de 50 MB.');
+  const path = `${crypto.randomUUID()}/${tipo}.${extension}`;
+  await api(`/storage/v1/object/${MEDIA}/${path}`, {
+    method: 'POST', body: blob, wait: LONG,
+    headers: { 'Content-Type': type === 'audio/x-m4a' ? 'audio/mp4' : type, 'x-upsert': 'false', 'Cache-Control': 'no-store' },
+  });
+  try {
+    return await recanto('criar', tipo, { titulo, ficheiro: path, tamanho: blob.size });
+  } catch (error) {
+    // O servidor recusa a limpeza se o registo afinal tiver ficado gravado.
+    await removeMedia(path).catch(() => {});
+    throw error;
+  }
+}
+
+export async function downloadMedia(path) {
+  if (!mediaPath.test(path)) throw new AccessError('Este ficheiro não está disponível.');
+  return api(`/storage/v1/object/authenticated/${MEDIA}/${path}`, { blob: true, wait: LONG });
+}
+
+export async function removeMedia(path) {
+  if (!mediaPath.test(path)) throw new AccessError('Este ficheiro não está disponível.');
+  return api(`/storage/v1/object/${MEDIA}`, { method: 'DELETE', json: { prefixes: [path] } });
+}
+
+// Devolve false se a memória saiu do álbum mas os ficheiros não foram limpos.
+export async function deleteMemory({ id, photo_path, thumb_path }) {
+  const rows = await api(`/rest/v1/memories?id=eq.${encodeURIComponent(id)}&select=id`, { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+  if (!rows?.length) throw new AccessError('Não foi possível apagar esta memória.');
+  try {
+    const removed = await api(`/storage/v1/object/${BUCKET}`, { method: 'DELETE', json: { prefixes: [photo_path, thumb_path] } });
+    return removed?.length === 2;
+  } catch { return false; }
 }
 
 // Os envios pelo painel não têm registos em memories nem miniaturas.
